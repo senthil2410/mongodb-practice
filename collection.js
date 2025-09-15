@@ -11,6 +11,9 @@ const connectDB=async()=>
          const db=client.db('bank');
          const account=db.collection('accounts');
          console.log("Account created sucessfully",account);
+         const hoteldb=client.db('hotelusers');
+         const users=hoteldb.collection('users');
+         console.log("Users Document created sucessfully",users);
     }
     catch(err)
     {

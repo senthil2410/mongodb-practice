@@ -4,9 +4,7 @@ const uri = "mongodb://localhost:27017";
 const client = new MongoClient(uri);
 
 const aggregateOperation = async () => {
-  try 
-  {
-    await client.connect();
+
     console.log("MongoDB connected");
 
     const db = client.db("bank");
@@ -39,16 +37,74 @@ const aggregateOperation = async () => {
   }
   ]).toArray();
   console.log(details);
-  }
-    catch (err) 
+
+  const activeAccounts=await accounts.aggregate([
+    {$match:{isActive:true}},
+    {$project:{_id:0,name:1,balance:1}},
+    {$sort:{name:1}}
+  ]).toArray();
+
+  console.log("details",activeAccounts);
+
+
+  const transactDetails = await accounts.aggregate([
+  { $unwind: "$transactions" }
+  ]).toArray();
+   
+  console.log(transactDetails);
+
+const firstFiveDeposit = await accounts.aggregate([
+  { $match: { "transactions.type": "deposit" } },
+  { $limit: 5 }
+]).toArray();
+
+console.log("First five transaction ",firstFiveDeposit);
+
+const skipFiveDeposit = await accounts.aggregate([
+   { $match: { "transactions.type": "deposit" } },
+  { $skip: 5 }
+]).toArray();
+
+console.log("Next 5 tranasction",skipFiveDeposit);
+
+
+const transaction=await accounts.aggregate([
+  { $unwind: "$transactions" },
+  { $replaceRoot: { newRoot: "$transactions" } }
+]).toArray();
+
+console.log(transaction);
+
+const transactionwithdetails=await accounts.aggregate([
+  { $unwind: "$transactions" },
   {
-    console.error("Error",err);
+    $project: {
+      _id: 1,
+      name: 1,
+      transaction: "$transactions"
+    }
   }
-  finally
+]).toArray();
+
+console.log(transactionwithdetails)
+
+  }
+
+const connectDB = async () => {
+  try
+  {
+    await client.connect();
+
+    await aggregateOperation();
+  } 
+  catch (error) 
+  {
+    console.error("Error in run", error);
+  } 
+  finally 
   {
     await client.close();
   }
+};
 
-}
-
-aggregateOperation();
+connectDB();
