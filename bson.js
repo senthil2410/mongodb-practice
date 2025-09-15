@@ -3,11 +3,8 @@ import { MongoClient } from "mongodb";
 const uri='mongodb://localhost:27017';
 const client=new MongoClient(uri);
 
-const connectDB=async()=>
+const accountDB=async()=>
 {
-    try{
-          await client.connect();
-          console.log("connected to mongodb");
 
           const db=client.db('bank');
 
@@ -84,9 +81,23 @@ const connectDB=async()=>
 
 
     }
-    catch (error) 
-    {
-         console.error("Error:", error);
-    }
-}
+
+const connectDB = async () => {
+  try
+  {
+    await client.connect();
+
+    await accountDB();
+
+  } 
+  catch (error) 
+  {
+    console.error("Error in run", error);
+  } 
+  finally 
+  {
+    await client.close();
+  }
+};
+
 connectDB();

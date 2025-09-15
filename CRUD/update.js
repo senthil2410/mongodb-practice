@@ -52,6 +52,16 @@ try
 
     const allAccounts = await accounts.find({}).toArray();
     console.log("Total accounts:", allAccounts);
+
+    const result1=await accounts.updateMany(
+      {balance:{$gt:2000}},
+      [{$set:{isActive:true}}]
+    );
+
+    console.log(`Modified document count ${result1.matchedCount}`);
+
+    const updatedAccount= await accounts.find({}).toArray();
+    console.log("Updated accounts:", updatedAccount);
 }
 catch(error)
 {
