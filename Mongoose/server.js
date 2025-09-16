@@ -3,6 +3,8 @@ import connectDb from "./config/db.js";
 import User from "./model/user.js";
 import dotenv from "dotenv";
 import path from "path";
+import bankRoutes from "./routes/bankRoutes.js";
+import userRoutes from "./routes/userRoutes.js";
 import jwt from "jsonwebtoken";
 dotenv.config({ path: path.resolve(process.cwd(), "../.env") });
 
@@ -89,6 +91,9 @@ app.post("/login",async(req,res)=>
     }
 
 });
+
+app.use("/bank",bankRoutes);
+app.use("/user",userRoutes);
 
 app.listen(PORT,()=>
 {
