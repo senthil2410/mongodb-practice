@@ -1,5 +1,6 @@
 import mongoose from "mongoose";
 
+
 const bankAccountSchema = new mongoose.Schema({
   accountNumber: {
     type: String,
@@ -11,11 +12,21 @@ const bankAccountSchema = new mongoose.Schema({
     required: true,
     default: 0,
   },
+
+
   userId: {
     type: mongoose.Schema.Types.ObjectId,
     ref: "User",
     required: true,
   },
+  accountType:{
+    type: String,
+    required:true
+  },
+  bankName:{
+    type: String,
+    required:true
+  }
 });
 
 const BankAccount=mongoose.model("BankAccount",bankAccountSchema);
