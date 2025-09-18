@@ -1,0 +1,93 @@
+
+import { addProduct, filterByName, filterProductbyPriceandCategory, getallProduct, updateProduct } from "../service/productService.js";
+
+export const handleAddProduct=async(req,res)=>
+{
+    try
+    {
+    const {name,price,category,stock}=req.body;
+    const id=req.user.id;
+    const result=await addProduct({name,price,category,stock,id});
+    if(!result)
+    {
+     return res.status(500).json({messgae:"Failed to add Product"});
+    }
+     res.status(201).json({ message: "Productcreated",result });
+    }
+    catch(error)
+    {
+      res.status(500).json({error:error.message});
+    }
+
+}
+
+export const handleUpdateProductById=async(req,res)=>
+{
+    try{
+        const id=req.params.id;
+        const result=await updateProduct(id,req.body);
+        if(!result)
+        {
+          return res.status(500).json({message:"Failed to update product"});
+        }
+        res.status(200).json({message:"Product updated sucessfully",result});
+    }
+    catch(error)
+    {
+         res.status(500).json({error:error.message});
+    }
+}
+
+
+export const handleGetAllProduct=async(_req,res)=>
+{
+    try
+    {
+      const result=await getallProduct();
+      if(!result)
+      {
+        return res.status(404).json({message:"No product Found"});
+      }
+      res.status(200).json({message:"product fetched sucessfully",result});
+
+    }
+    catch(error)
+    {
+        res.status(500).json({error:error.message});
+    }
+}
+
+export const handleFilterProductByPriceandCategory =async(req,res)=>
+{
+    try
+    {
+        const result=await filterProductbyPriceandCategory(req.body)
+        if(!result)
+        {
+            return res.status(404).json({message:"No product Found"});
+        }
+        res.status(200).json({message:"filtered Products",result});
+    }
+    catch(error)
+    {
+      res.status(500).json({error:error.message});
+    }
+  
+}
+
+export const handleFilterByName=async(req,res)=>
+{
+  try
+  {
+   const result=await filterByName(req.params);
+   if(!result)
+   {
+     return res.status(404).json({message:'No Product Found'});
+   }
+   res.status(200).json({message:"Filtered Products",result})
+}
+  catch(error)
+  {
+    res.status(500).json({error:error.message});
+  }
+}
