@@ -5,6 +5,8 @@ import dotenv from "dotenv";
 import path from "path";
 import bankRoutes from "./routes/bankRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
+import puserRoutes from "./routes/puserRoutes.js";
+import productRoutes from "./routes/productRoutes.js";
 import jwt from "jsonwebtoken";
 dotenv.config({ path: path.resolve(process.cwd(), "../.env") });
 
@@ -92,8 +94,19 @@ app.post("/login",async(req,res)=>
 
 });
 
+app.use("/puser",puserRoutes);
 app.use("/bank",bankRoutes);
 app.use("/user",userRoutes);
+app.use("/product",productRoutes);
+
+app.use((_req, res) => {
+  res.status(404).json({ error: "Route not Found" });
+});
+
+app.use((err, req, res, next) => {
+  console.error(err.stack);
+  res.status(500).json({ error: "Something went wrong" });
+});
 
 app.listen(PORT,()=>
 {

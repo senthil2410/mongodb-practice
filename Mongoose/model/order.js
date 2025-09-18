@@ -1,11 +1,12 @@
 import mongoose from "mongoose";
+import User from "./user.js";
 
 const OrderSchema = new mongoose.Schema({
-  _id: String, 
-  customer: { type: String, required: true },
+ 
+  customer: { type: mongoose.Schema.ObjectId,ref:"User",required:true},
   items: [
     {
-      productId: { type: String, required: true },
+      productId: { type: mongoose.Schema.ObjectId,ref:"products", required: true },
       quantity: { type: Number, required: true }
     }
   ]
