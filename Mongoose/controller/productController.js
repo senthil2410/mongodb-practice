@@ -1,5 +1,5 @@
 
-import { addProduct, filterByName, filterProductbyPriceandCategory, getallProduct, updateProduct } from "../service/productService.js";
+import { addProduct, filterByName, filterbyPrice, filterProductbyPriceandCategory, getallProduct, provideDiscount, updateProduct, updateProductByStatus } from "../service/productService.js";
 
 export const handleAddProduct=async(req,res)=>
 {
@@ -84,10 +84,62 @@ export const handleFilterByName=async(req,res)=>
    {
      return res.status(404).json({message:'No Product Found'});
    }
-   res.status(200).json({message:"Filtered Products",result})
+   res.status(200).json({message:"Filtered Products",result});
 }
   catch(error)
   {
     res.status(500).json({error:error.message});
   }
 }
+
+export const  handleFilterByPrice=async(req,res)=>
+{
+  try
+  {
+    const result=await filterbyPrice(req.query);
+    if(!result)
+    {
+      return res.status(404).json({message:"No product with this  price range Found"});
+    }
+     res.status(200).json({message:"Filtered Product",result});
+   }
+  catch(error)
+  {
+     res.status(500).json({error:error.message});
+  }
+ }
+
+
+ export const handleDiscount=async(req,res)=>
+ {
+  try
+  {
+   const result =await provideDiscount(req.body);
+   if(!result)
+   {
+    return res.status(404).json({message:"No product found"})
+   }
+   res.status(200).json({message :"Discounted price is",result});
+  }
+  catch(error)
+  {
+    res.status(500).json({error:error.message});
+  }
+ }
+
+ export const handleUpdateProductByStatus=async(_req,res,next)=>
+ {
+    try{
+      const result=await updateProductByStatus();
+      if(!result)
+      {
+       return res.status(400).json({message:"No Product to Update"});
+      }
+      res.status(200).json({message:"Update the product",result});
+    }
+    catch(error)
+    {
+        res.status(500).json({error:error.message});
+    }
+ }
+

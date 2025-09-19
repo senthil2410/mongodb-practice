@@ -3,10 +3,13 @@ import authentication from "../middleware/authenticate.js";
 import authorize from "../middleware/authorization.js";
 import {
   handleAddProduct,
+  handleDiscount,
   handleFilterByName,
+  handleFilterByPrice,
   handleFilterProductByPriceandCategory,
   handleGetAllProduct,
   handleUpdateProductById,
+  handleUpdateProductByStatus,
 } from "../controller/productController.js";
 
 const router = express.Router();
@@ -25,7 +28,14 @@ router.put(
 );
 router.get("/allproducts", handleGetAllProduct);
 router.get("/filterproduct", handleFilterProductByPriceandCategory);
-router.get("/filterbyname/:category/:searchTerm",handleFilterByName);
-
+router.get("/filterbyname/:category/:searchTerm", handleFilterByName);
+router.get("/filterbyprice", handleFilterByPrice);
+router.post(
+  "/discountprice",
+  authentication,
+  authorize("admin"),
+  handleDiscount
+);
+router.put("/updatebystatus", authentication, handleUpdateProductByStatus);
 
 export default router;

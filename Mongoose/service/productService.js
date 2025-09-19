@@ -31,6 +31,7 @@ export const addProduct = async ({ name, price, category, stock, id }) => {
 export const getallProduct = async () => {
   try {
     const allProducts = await products.find();
+    const productwithDetails=await products.find().populate('adminId');
     return { allProducts };
   } catch (error) {
     console.error;
@@ -102,3 +103,64 @@ export const filterByName = async ({ searchTerm, category }) => {
     throw error;
   }
 };
+
+export const filterbyPrice=async({minPrice,maxPrice,category})=>
+{
+  try
+  {
+    const filter =await products.find({category} )
+                                .find({price:{$gte:minPrice,$lte:maxPrice}});
+    console.log("Filtered Product",filter);
+    return filter;
+  }
+  catch(error)
+  {
+    console.error("Error",error)
+    throw error;
+  }
+}
+
+export const provideDiscount=async({name,percentage})=>
+{
+  const discount=(100-percentage)/100 ;
+
+  const old_product=await products.find({name})
+                                  .select("price -_id");
+    console.log(old_product);
+  try{
+  const result=await products.updateOne(
+    {name},
+    {
+      $mul:{price:discount}
+    });
+   const new_product=await products.find({name})
+                                   .select("price -_id");
+
+    return {modified :result.modifiedCount,old_price:old_product,new_price:new_product};
+   }
+   catch(error)
+   {
+    console.error("Error",error)
+    throw error;
+   }
+
+}
+
+export const updateProductByStatus=async()=>
+{
+  try{
+  const updateResult=await products.updateMany(
+      {stock:{$gte:1}},
+      {$set:{inActive:true}})
+    if (updateResult.modifiedCount === 0) {
+      throw new Error("No active products updated");
+    }
+  return updateResult;
+
+  }
+  catch(error)
+  {
+    console.error("Error",)
+  }
+
+}
