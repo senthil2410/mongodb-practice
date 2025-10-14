@@ -3,9 +3,11 @@ import authentication from "../middleware/authenticate.js";
 import authorize from "../middleware/authorization.js";
 import {
   handleAddProduct,
+  handleDeleteProductById,
   handleDiscount,
   handleFilterByName,
   handleFilterByPrice,
+  handleFilterProduct,
   handleFilterProductByPriceandCategory,
   handleGetAllProduct,
   handleUpdateProductById,
@@ -37,5 +39,9 @@ router.post(
   handleDiscount
 );
 router.put("/updatebystatus", authentication, handleUpdateProductByStatus);
+
+router.delete("/deleteproduct/:id",authentication,handleDeleteProductById);
+
+router.get("/filterproducts",handleFilterProduct);
 
 export default router;
