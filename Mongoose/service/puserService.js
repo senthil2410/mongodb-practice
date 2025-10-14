@@ -9,10 +9,25 @@ const SECRET_KEY=process.env.SECRET_KEY;
 
 export const createUser=async({email,name,password,confirmpassword,role})=>
 {
+   const emailRegex = /^[a-zA-Z0-9._%+-]+@[a-zA-Z0-9.-]+\.(com|in)$/;
+
+   const passwordRegex = /^(?=.*[a-z])(?=.*[A-Z])(?=.*\d)(?=.*[\W_]).{8,}$/;
+
     if(!email||!name||!password||!role)
     {
         return new Error("Invalid credientails");
     }
+
+    if (!emailRegex.test(email))
+    {
+    throw new Error("Invalid email format");
+    }
+
+     if (!passwordRegex.test(password)) 
+    {
+    throw new Error("Password must be at least 8 characters and folow conditions");
+    }
+
     try
     {
        const existingUser=await User.findOne({email});
@@ -47,7 +62,7 @@ export const login=async({email,password})=>
 {
     if(!email||!password)
     {
-        return new Error("Invalid credientails");
+          throw new Error("Invalid credentials");
     }
     try
     {
@@ -58,7 +73,7 @@ export const login=async({email,password})=>
                 { email: existingUser.email,role:existingUser.role,id:existingUser.id }, 
                 SECRET_KEY,
                 { expiresIn: '1h' });
-
+  
             return {token,email}     
         }
         else
@@ -85,6 +100,45 @@ export const fetchAllUser=async()=>
     {
         console.error('Error ', error);
         throw error
+    }
+}
+
+
+export const updateUser=async(req)=>
+{
+    try{
+        const {name,role}=req.body;
+        const {id}=req.params;
+
+        if(!name&&!role)
+        {
+            throw new Error("Name or password should be provided");
+        }
+
+        const newFields={};
+        if(name)
+        {
+            newFields.name=name
+        }
+        if(role)
+        {
+            newFields.role=role
+        }
+
+        const updatedUser=await User.findByIdAndUpdate(id,newFields,{new:true});
+
+        if(!updatedUser)
+        {
+            return {success:false,message:"Not Updated"}
+        }
+
+        return {success:true,message:"Updated Sucessfully",userdata:updatedUser}
+      
+    }
+    catch(err)
+    {
+        console.error("Failed to Update Products",err);
+        throw err;
     }
 }
 

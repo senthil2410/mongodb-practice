@@ -31,12 +31,11 @@ export const addProduct = async ({ name, price, category, stock, id }) => {
 export const getallProduct = async () => {
   try {
     const allProducts = await products.find();
-    const productwithDetails=await products.find().populate('adminId');
+   
     return { allProducts };
   } catch (error) {
-    console.error;
+    console.log(error);
   }
-  "Error ", error;
 };
 
 export const updateProduct = async (id, { stock, price }) => {
@@ -148,12 +147,13 @@ export const provideDiscount=async({name,percentage})=>
 
 export const updateProductByStatus=async()=>
 {
-  try{
+  try
+  {
   const updateResult=await products.updateMany(
       {stock:{$gte:1}},
-      {$set:{inActive:true}})
+      {$set:{isActive:true}})
     if (updateResult.modifiedCount === 0) {
-      throw new Error("No active products updated");
+       return {sucess:false,message:"Product Not Found"};
     }
   return updateResult;
 
@@ -164,3 +164,67 @@ export const updateProductByStatus=async()=>
   }
 
 }
+
+
+export const deleteProductById=async({id})=>
+{
+  try{
+    const deletedProduct = await products.findByIdAndDelete(id);
+    if(!deletedProduct)
+    {
+       return {sucess:false,message:"Product Not Found"};
+    }
+    return{sucess:true,message:"Product Deleted Sucessfully"};
+  }
+  catch(error)
+  {
+     console.error("Error while deleting the products",error);
+     throw error;
+  }
+
+}
+
+export const filterProducts=async({name,category,minPrice,maxPrice})=>
+{
+  try
+  {
+    const query={};
+    if(name)
+    {
+      query.name={$regex:name,$options:"i"}
+    }
+    if(category)
+    {
+      query.category=category
+    }
+     if (minPrice !== undefined || maxPrice !== undefined) {
+      
+      query.price = {};
+
+      const min = Number(minPrice);
+      const max = Number(maxPrice);
+
+      if (!isNaN(min)) query.price.$gte = min;
+      if (!isNaN(max)) query.price.$lte = max;
+    }
+   
+
+    const result=await  products.find(query);
+
+     if(!result)
+     {
+      return {success:false,message:"Product Not Found"};
+     }
+
+     return{success:true,product:result};
+    
+  }
+  catch(error)
+  {
+       console.error("Error While Filtering the products",error);
+       throw error;
+  }
+}
+
+
+

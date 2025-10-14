@@ -1,5 +1,5 @@
 
-import { addProduct, filterByName, filterbyPrice, filterProductbyPriceandCategory, getallProduct, provideDiscount, updateProduct, updateProductByStatus } from "../service/productService.js";
+import { addProduct, deleteProductById, filterByName, filterbyPrice, filterProductbyPriceandCategory, filterProducts, getallProduct, provideDiscount, updateProduct, updateProductByStatus } from "../service/productService.js";
 
 export const handleAddProduct=async(req,res)=>
 {
@@ -142,4 +142,39 @@ export const  handleFilterByPrice=async(req,res)=>
         res.status(500).json({error:error.message});
     }
  }
+
+ export const handleDeleteProductById=async(req,res)=>
+ {
+   try{
+     const result=await deleteProductById(req.params);
+     if(result.sucess)
+     {
+      return res.status(200).json({message:result.message});
+     }
+     return res.status(404).json({message:result.message});
+   }
+   catch(error)
+   {
+       return res.status(500).json({message:"Internal Server Error",error});
+   }
+ }
+
+ export const handleFilterProduct=async(req,res,next)=>
+ {
+   try
+   {
+    const result=await filterProducts(req.query);
+    if(result.success)
+    {
+      return res.status(200).json({success: true, products:result.product })
+    }
+    return res.status(404).json({ success: false,message: result.message});
+   }
+   catch(err)
+   {
+      next(err);
+   }
+ }
+
+
 

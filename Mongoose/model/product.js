@@ -6,7 +6,7 @@ const ProductSchema = new mongoose.Schema({
   category:{type:String,required:true},
   stock:{type:Number,required:true},
   inActive:{type:Boolean ,default:true,required:true},
-  adminId:{type:mongoose.Schema.ObjectId,required:true}
+  adminId:{type:mongoose.Schema.ObjectId,ref:"user",required:true}
 });
 
 const products = mongoose.model("product", ProductSchema);

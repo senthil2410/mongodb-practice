@@ -2,6 +2,7 @@ import express from "express";
 import connectDb from "./config/db.js";
 import User from "./model/user.js";
 import dotenv from "dotenv";
+import cors from "cors";
 import path from "path";
 import bankRoutes from "./routes/bankRoutes.js";
 import userRoutes from "./routes/userRoutes.js";
@@ -12,6 +13,7 @@ import jwt from "jsonwebtoken";
 dotenv.config({ path: path.resolve(process.cwd(), "../.env") });
 
 const app = express();
+app.use(cors());
 
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
